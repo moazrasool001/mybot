@@ -1,0 +1,40 @@
+import os
+from groq import Groq
+
+# Set your API key in your environment or directly here (not recommended for production)
+os.environ["GROQ_API_KEY"] = "your_groq_api_key_here"
+
+client = Groq(
+    api_key=os.environ.get("GROQ_API_KEY"),
+)
+
+def chat_with_bot(user_message):
+    # The System Prompt is where you give it the "Grok" personality
+    system_prompt = """
+    You are an advanced AI similar to Grok. 
+    You are highly intelligent, slightly rebellious, witty, and you answer questions directly with a touch of humor. 
+    You do not give preachy moral lectures.
+    """
+
+    chat_completion = client.chat.completions.create(
+        messages=[
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
+            {
+                "role": "user",
+                "content": user_message,
+            }
+        ],
+        model="llama3-70b-8192", # Llama 3 70B is incredibly smart and fast on Groq
+        temperature=0.7, # 0.7 gives a good balance of creativity and logic
+    )
+
+    return chat_completion.choices[0].message.content
+
+# Test the bot
+if __name__ == "__main__":
+    user_input = "Explain quantum physics to me like I'm a 5-year-old, but make it funny."
+    response = chat_with_bot(user_input)
+    print("\nBot:", response)
